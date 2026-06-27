@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patait Jewellers - Gold Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            padding: 10px;
+            color: #2c3e50;
+            min-height: 100vh;
+        }
+
+        /* Splash Screen */
+        .splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+
+        .splash-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .splash-screen::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #c79c3a, #f0c75e, #fff8dc, #f0c75e, #c79c3a, transparent);
+        }
+
+        .splash-screen::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #c79c3a, #f0c75e, #fff8dc, #f0c75e, #c79c3a, transparent);
+        }
+
+        .splash-logo {
+            width: 130px;
+            height: 130px;
+            border: 3px solid #f0c75e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 28px;
+            position: relative;
+            animation: logoPulse 1.8s ease-in-out infinite;
+            box-shadow: 0 0 40px rgba(240, 199, 94, 0.5);
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .splash-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .splash-logo::before {
+            content: '';
+            position: absolute;
+            top: -8px;
+            left: -8px;
+            right: -8px;
+            bottom: -8px;
+            border: 1px solid rgba(240, 199, 94, 0.3);
+        }
+
+        @keyframes logoPulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 40px rgba(240, 199, 94, 0.5);
+            }
+
+            50% {
+                transform: scale(1.08);
+                box-shadow: 0 0 60px rgba(240, 199, 94, 0.8);
+            }
+        }
+
+        .splash-brand-line {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .splash-brand-line .line {
+            width: 50px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #f0c75e, transparent);
+        }
+
+        .splash-brand-line .diamond {
+            color: #f0c75e;
+            font-size: 20px;
+            text-shadow: 0 0 12px rgba(240, 199, 94, 0.6);
+        }
+
+        .splash-title {
+            font-size: 38px;
+            font-weight: 900;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, #c79c3a, #f0c75e, #fff8dc, #f0c75e, #c79c3a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 2px 10px rgba(240, 199, 94, 0.5));
+            animation: titleFade 1s ease 0.3s both;
+        }
+
+        @keyframes titleFade {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .splash-tagline {
+            font-size: 12px;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            color: #f0c75e;
+            margin-top: 10px;
+            opacity: 0.85;
+            animation: titleFade 1s ease 0.6s both;
+        }
+
+        .splash-loader {
+            margin-top: 36px;
+            width: 180px;
+            height: 4px;
+            background: rgba(240, 199, 94, 0.15);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .splash-loader::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 40%;
+            background: linear-gradient(90deg, #c79c3a, #f0c75e, #fff8dc);
+            animation: loaderSlide 1.2s ease-in-out infinite;
+        }
+
+        @keyframes loaderSlide {
+            0% {
+                left: -40%;
+            }
+
+            100% {
+                left: 100%;
+            }
+        }
+
+        .splash-footer {
+            position: absolute;
+            bottom: 24px;
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: rgba(240, 199, 94, 0.5);
+            text-transform: uppercase;
+        }
+
+        @media (max-width: 600px) {
+            .splash-logo {
+                width: 100px;
+                height: 100px;
+                margin-bottom: 22px;
+            }
+
+            .splash-title {
+                font-size: 26px;
+                letter-spacing: 2px;
+            }
+
+            .splash-tagline {
+                font-size: 10px;
+                letter-spacing: 3px;
+            }
+
+            .splash-loader {
+                width: 140px;
+                margin-top: 28px;
+            }
+        }
+
+        .app-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 0;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        /* Header */
+        .app-header {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: #fff;
+            padding: 30px 16px 26px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .app-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #c79c3a, #f0c75e, #fff8dc, #f0c75e, #c79c3a, transparent);
+        }
+
+        .app-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(240, 199, 94, 0.5), transparent);
+        }
+
+        .app-header .brand-line {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+        }
+
+        .app-header .brand-line .line {
+            flex: 0 1 60px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #f0c75e, transparent);
+        }
+
+        .app-header .diamond {
+            color: #f0c75e;
+            font-size: 22px;
+            text-shadow: 0 0 12px rgba(240, 199, 94, 0.6);
+        }
+
+        .app-header h1 {
+            font-size: 32px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, #c79c3a, #f0c75e, #fff8dc, #f0c75e, #c79c3a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 2px 8px rgba(240, 199, 94, 0.4));
+        }
+
+        .app-header .tagline {
+            display: inline-block;
+            font-size: 11px;
+            margin-top: 12px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: #f0c75e;
+            border: 1px solid rgba(240, 199, 94, 0.4);
+            border-radius: 0;
+            padding: 5px 18px;
+            background: rgba(240, 199, 94, 0.08);
+        }
+
+        /* Table */
+        .table-wrap {
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            padding: 12px;
+            background: #f7f8fa;
+        }
+
+        table.calc-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            table-layout: fixed;
+            border-radius: 0;
+            overflow: hidden;
+        }
+
+        table.calc-table th {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 12px 4px;
+            text-align: center;
+            border: 1px solid #1a2f5e;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            word-break: break-word;
+            line-height: 1.2;
+        }
+
+        table.calc-table td {
+            border: 1px solid #d8dee9;
+            padding: 0;
+            text-align: center;
+            background: #fff;
+            height: 64px;
+            vertical-align: middle;
+        }
+
+        table.calc-table tr:nth-child(even) td {
+            background: #f4f7fb;
+        }
+
+        table.calc-table tr:hover td {
+            background: #fff8e1;
+        }
+
+        /* Column widths */
+        table.calc-table col.col-no {
+            width: 5%;
+        }
+
+        table.calc-table col.col-name {
+            width: 18%;
+        }
+
+        table.calc-table col.col-weight {
+            width: 12%;
+        }
+
+        table.calc-table col.col-karat {
+            width: 9%;
+        }
+
+        table.calc-table col.col-karatdiv {
+            width: 14%;
+        }
+
+        table.calc-table col.col-pure {
+            width: 13%;
+        }
+
+        table.calc-table col.col-rate {
+            width: 13%;
+        }
+
+        table.calc-table col.col-total {
+            width: 16%;
+        }
+
+        /* Serial number cell */
+        table.calc-table td .serial-no {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            width: 100%;
+            font-size: 16px;
+            font-weight: 800;
+            color: #1e3c72;
+            background: #fff;
+        }
+
+        /* Inputs inside cells */
+        table.calc-table td input,
+        table.calc-table td select {
+            width: 100%;
+            height: 100%;
+            border: none;
+            outline: none;
+            text-align: center;
+            font-size: 17px;
+            font-weight: 600;
+            color: #2c3e50;
+            background: transparent;
+            padding: 4px;
+        }
+
+        table.calc-table td input::placeholder {
+            color: #b0b8c4;
+            font-weight: 500;
+        }
+
+        table.calc-table td input:focus,
+        table.calc-table td select:focus {
+            background: #fffde7;
+            box-shadow: inset 0 0 0 2px #f0c75e;
+        }
+
+        /* Karat dropdown styling */
+        table.calc-table td select.f-karat {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%231e3c72' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'></polyline></svg>");
+            background-repeat: no-repeat;
+            background-position: right 4px center;
+            background-size: 10px;
+            padding-right: 16px;
+            cursor: pointer;
+            font-weight: 700;
+            color: #1e3c72;
+        }
+
+        table.calc-table td .cell-value {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            width: 100%;
+            font-size: 17px;
+            font-weight: 700;
+            color: #1a5276;
+            padding: 4px;
+        }
+
+        table.calc-table td .cell-value.pure {
+            color: #117a65;
+        }
+
+        table.calc-table td .cell-value.total {
+            color: #b9770e;
+            font-size: 18px;
+        }
+
+        /* Karat ÷ manual input box */
+        .karat-div-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            width: 100%;
+            padding: 6px;
+            gap: 3px;
+        }
+
+        .karat-div-wrap input {
+            width: 76px;
+            border: 2px solid #f0c75e;
+            border-radius: 0;
+            text-align: center;
+            font-size: 19px;
+            font-weight: 800;
+            color: #2c3e50;
+            padding: 9px 4px;
+            background: #fffde7;
+        }
+
+        .karat-div-wrap input:focus {
+            outline: none;
+            border-color: #c79c3a;
+            box-shadow: 0 0 0 3px rgba(240, 199, 94, 0.4);
+        }
+
+        .karat-div-wrap .div-24 {
+            font-size: 14px;
+            font-weight: 700;
+            color: #7f8c8d;
+        }
+
+        /* Action buttons */
+        .action-bar {
+            display: flex;
+            gap: 12px;
+            padding: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+            background: #f7f8fa;
+        }
+
+        .btn {
+            border: none;
+            padding: 15px 30px;
+            border-radius: 0;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            letter-spacing: 0.5px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-enter {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: #fff;
+        }
+
+        .btn-enter:hover {
+            background: linear-gradient(135deg, #1e8449, #27ae60);
+            transform: translateY(-1px);
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #e74c3c, #ec7063);
+            color: #fff;
+        }
+
+        .btn-reset:hover {
+            background: linear-gradient(135deg, #c0392b, #e74c3c);
+            transform: translateY(-1px);
+        }
+
+        /* Summary row */
+        .summary-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            border-top: 3px solid #1e3c72;
+        }
+
+        .summary-box {
+            padding: 24px;
+            text-align: center;
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: #fff;
+        }
+
+        .summary-box:last-child {
+            border-right: none;
+            background: linear-gradient(135deg, #c79c3a, #f0c75e);
+        }
+
+        .summary-box .label {
+            font-size: 14px;
+            font-weight: 600;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .summary-box .value {
+            font-size: 30px;
+            font-weight: 800;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Mobile responsiveness */
+        @media (max-width: 600px) {
+            body {
+                padding: 4px;
+            }
+
+            .app-header {
+                padding: 18px 8px 16px;
+            }
+
+            .app-header .brand-line {
+                gap: 8px;
+            }
+
+            .app-header .brand-line .line {
+                flex: 0 1 30px;
+            }
+
+            .app-header h1 {
+                font-size: 18px;
+                letter-spacing: 1.5px;
+            }
+
+            .app-header .diamond {
+                font-size: 14px;
+            }
+
+            .app-header .tagline {
+                font-size: 9px;
+                letter-spacing: 2px;
+                padding: 3px 12px;
+                margin-top: 8px;
+            }
+
+            .table-wrap {
+                padding: 6px;
+            }
+
+            table.calc-table th {
+                font-size: 8.5px;
+                padding: 7px 1px;
+                letter-spacing: 0;
+                line-height: 1.1;
+            }
+
+            table.calc-table td input,
+            table.calc-table td select {
+                font-size: 11px;
+                padding: 2px;
+            }
+
+            /* Karat dropdown arrow on mobile */
+            table.calc-table td select.f-karat {
+                background-size: 8px;
+                padding-right: 12px;
+            }
+
+            /* Name column slightly bigger for readability */
+            table.calc-table td input.f-name {
+                font-size: 12px;
+                font-weight: 700;
+            }
+
+            table.calc-table td .cell-value {
+                font-size: 11px;
+                padding: 2px;
+            }
+
+            table.calc-table td .cell-value.total {
+                font-size: 12px;
+            }
+
+            table.calc-table td .serial-no {
+                font-size: 12px;
+            }
+
+            .karat-div-wrap {
+                padding: 2px;
+                gap: 1px;
+            }
+
+            .karat-div-wrap input {
+                width: 48px;
+                font-size: 14px;
+                padding: 4px 2px;
+            }
+
+            .karat-div-wrap .div-24 {
+                font-size: 10px;
+            }
+
+            table.calc-table td {
+                height: 50px;
+            }
+
+            .summary-box {
+                padding: 14px 6px;
+            }
+
+            .summary-box .value {
+                font-size: 19px;
+            }
+
+            .summary-box .label {
+                font-size: 11px;
+            }
+
+            .action-bar {
+                padding: 10px 8px;
+                gap: 8px;
+            }
+
+            .btn {
+                padding: 10px 18px;
+                font-size: 13px;
+            }
+        }
+
+        /* Extra small phones */
+        @media (max-width: 380px) {
+            table.calc-table th {
+                font-size: 7.5px;
+            }
+
+            table.calc-table td input,
+            table.calc-table td select {
+                font-size: 10px;
+            }
+
+            /* Karat dropdown arrow on extra small phones */
+            table.calc-table td select.f-karat {
+                background-size: 7px;
+                padding-right: 10px;
+            }
+
+            table.calc-table td input.f-name {
+                font-size: 11px;
+                font-weight: 700;
+            }
+
+            table.calc-table td .cell-value {
+                font-size: 10px;
+            }
+
+            table.calc-table td .cell-value.total {
+                font-size: 11px;
+            }
+
+            table.calc-table td .serial-no {
+                font-size: 10px;
+            }
+
+            .karat-div-wrap input {
+                width: 40px;
+                font-size: 12px;
+            }
+
+            .karat-div-wrap .div-24 {
+                font-size: 9px;
+            }
+
+            table.calc-table td {
+                height: 44px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Splash Screen -->
+    <div class="splash-screen" id="splashScreen">
+        <div class="splash-logo"><img src="splash-logo.png" alt="Patait Jewellers"></div>
+        <div class="splash-brand-line">
+            <span class="line"></span>
+            <span class="diamond">◆</span>
+            <span class="line"></span>
+        </div>
+        <div class="splash-title">Patait Jewellers</div>
+        <div class="splash-tagline">Gold Jewellery Billing Calculator</div>
+        <div class="splash-loader"></div>
+        <div class="splash-footer">Pure • Trusted • Since Forever</div>
+    </div>
+
+    <div class="app-container">
+
+        <!-- Header -->
+        <div class="app-header">
+            <div class="brand-line">
+                <span class="line"></span>
+                <span class="diamond">◆</span>
+                <h1>Patait Jewellers</h1>
+                <span class="diamond">◆</span>
+                <span class="line"></span>
+            </div>
+            <div class="tagline">Gold Jewellery Billing Calculator</div>
+        </div>
+
+        <!-- Gold Price (hidden, kept for JS reference) -->
+        <input type="hidden" id="goldPrice" value="6000">
+
+        <!-- Table -->
+        <div class="table-wrap">
+            <table class="calc-table">
+                <colgroup>
+                    <col class="col-no">
+                    <col class="col-name">
+                    <col class="col-weight">
+                    <col class="col-karat">
+                    <col class="col-karatdiv">
+                    <col class="col-pure">
+                    <col class="col-rate">
+                    <col class="col-total">
+                </colgroup>
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Name</th>
+                        <th>Weight<br>(gm)</th>
+                        <th>Karat</th>
+                        <th>K ÷</th>
+                        <th>Pure Wt<br>(gm)</th>
+                        <th>Gold Rate<br>(₹/gm)</th>
+                        <th>Total Price<br>(₹)</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Rows injected by JS -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-bar">
+            <button class="btn btn-enter" onclick="addRow()">➕ Enter (Add Product)</button>
+            <button class="btn btn-reset" onclick="resetTable()">↻ Reset</button>
+        </div>
+
+        <!-- Summary -->
+        <div class="summary-row">
+            <div class="summary-box">
+                <div class="label">Total Weight (gm)</div>
+                <div class="value" id="totalWeight">0.000</div>
+            </div>
+            <div class="summary-box">
+                <div class="label">Total Price (₹)</div>
+                <div class="value" id="totalPrice">₹ 0.00</div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const KARAT_OPTIONS = [24, 22, 20, 18, 14, 10];
+        let rowCount = 0;
+
+        function createRow(data) {
+            data = data || {};
+            rowCount++;
+            const tbody = document.getElementById('tableBody');
+            const tr = document.createElement('tr');
+            tr.id = 'row-' + rowCount;
+
+            const karatVal = data.karat || 22;
+
+            tr.innerHTML = `
+      <td><div class="serial-no">${rowCount}</div></td>
+      <td><input type="text" class="f-name" value="${data.name || ''}" placeholder="Product"></td>
+      <td><input type="number" class="f-weight" value="${data.weight || ''}" min="0" step="0.001" placeholder="0.000" oninput="calcRow(this)"></td>
+      <td>
+        <select class="f-karat" onchange="syncKaratDiv(this)">
+          ${KARAT_OPTIONS.map(k => `<option value="${k}" ${k == karatVal ? 'selected' : ''}>${k}K</option>`).join('')}
+        </select>
+      </td>
+      <td>
+        <div class="karat-div-wrap">
+          <input type="number" class="f-karatdiv" value="${karatVal}" min="0" step="0.1" placeholder="22" oninput="calcRow(this)">
+          <span class="div-24">K/24</span>
+        </div>
+      </td>
+      <td><div class="cell-value pure f-pure">0.000</div></td>
+      <td><input type="number" class="f-rate" value="${data.rate || ''}" min="0" step="0.01" placeholder="0" oninput="calcRow(this)"></td>
+      <td><div class="cell-value total f-total">₹ 0.00</div></td>
+    `;
+
+            tbody.appendChild(tr);
+            calcRow(tr.querySelector('.f-weight'));
+        }
+
+        // Helper: read karat value from the manual Karat ÷ input
+        function getKarat(tr) {
+            const karatInput = tr.querySelector('.f-karatdiv');
+            let karat = parseFloat(karatInput.value);
+            if (isNaN(karat) || karat <= 0) {
+                // Fallback to dropdown selection
+                karat = parseFloat(tr.querySelector('.f-karat').value) || 24;
+                karatInput.value = karat;
+            }
+            return karat;
+        }
+
+        // When Karat dropdown changes, copy value into the manual Karat ÷ input
+        function syncKaratDiv(sel) {
+            const tr = sel.closest('tr');
+            const karatDivInput = tr.querySelector('.f-karatdiv');
+            karatDivInput.value = sel.value;
+            calcRow(karatDivInput);
+        }
+
+        function calcRow(el) {
+            const tr = el.closest('tr');
+            if (!tr) return;
+
+            const weight = parseFloat(tr.querySelector('.f-weight').value) || 0;
+            const karat = getKarat(tr);
+            const rate = parseFloat(tr.querySelector('.f-rate').value) || 0;
+
+            // Pure Weight = Weight × (Karat / 24)
+            const pureWeight = weight * (karat / 24);
+
+            // Total Price = Pure Weight × Gold Rate
+            const totalPrice = pureWeight * rate;
+
+            tr.querySelector('.f-pure').textContent = pureWeight.toFixed(3);
+            tr.querySelector('.f-total').textContent = '₹ ' + totalPrice.toFixed(2);
+
+            updateTotals();
+        }
+
+        function updateTotals() {
+            let totalWeight = 0;
+            let totalPrice = 0;
+
+            document.querySelectorAll('#tableBody tr').forEach(tr => {
+                const weight = parseFloat(tr.querySelector('.f-weight').value) || 0;
+                const karat = getKarat(tr);
+                const rate = parseFloat(tr.querySelector('.f-rate').value) || 0;
+                const pureWeight = weight * (karat / 24);
+
+                totalWeight += weight;
+                totalPrice += pureWeight * rate;
+            });
+
+            document.getElementById('totalWeight').textContent = totalWeight.toFixed(3);
+            document.getElementById('totalPrice').textContent = '₹ ' + totalPrice.toFixed(2);
+        }
+
+        function addRow() {
+            createRow();
+        }
+
+        function resetTable() {
+            document.getElementById('tableBody').innerHTML = '';
+            rowCount = 0;
+            // Reset totals to clean state
+            document.getElementById('totalWeight').textContent = '0.000';
+            document.getElementById('totalPrice').textContent = '₹ 0.00';
+            // Start fresh with one empty row
+            createRow();
+        }
+
+        // Auto-fill gold rate when top price changes
+        document.getElementById('goldPrice').addEventListener('input', function () {
+            const price = this.value;
+            document.querySelectorAll('.f-rate').forEach(inp => {
+                if (!inp.value) inp.value = price;
+            });
+            document.querySelectorAll('#tableBody tr').forEach(tr => calcRow(tr.querySelector('.f-weight')));
+        });
+
+        function init() {
+            // Start with one clean empty row
+            createRow();
+        }
+
+        // Hide splash screen after page loads
+        window.addEventListener('load', function () {
+            setTimeout(function () {
+                const splash = document.getElementById('splashScreen');
+                if (splash) {
+                    splash.classList.add('hidden');
+                    setTimeout(function () {
+                        splash.style.display = 'none';
+                    }, 600);
+                }
+            }, 1800);
+        });
+
+        init();
+    </script>
+
+</body>
+
+</html>
